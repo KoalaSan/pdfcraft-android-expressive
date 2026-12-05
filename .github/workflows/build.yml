@@ -14,9 +14,6 @@ jobs:
     name: Build Debug APK (arm64-v8a)
     runs-on: ubuntu-latest
     timeout-minutes: 60
-    env:
-      GRADLE_CACHE_KEY: gradle-${{ hashFiles('**/gradle-wrapper.properties', '**/build.gradle.kts', '**/libs.versions.toml') }}
-      CARGO_CACHE_KEY: cargo-${{ hashFiles('**/Cargo.lock') }}
 
     steps:
       # --- Checkout ---
@@ -58,9 +55,9 @@ jobs:
             ~/.cargo/registry/cache
             ~/.cargo/git/db
             target
-          key: ${{ env.CARGO_CACHE_KEY }}
+          key: cargo-${{ runner.os }}-${{ hashFiles('**/Cargo.lock') }}
           restore-keys: |
-            ${{ env.CARGO_CACHE_KEY }}
+            cargo-${{ runner.os }}-
 
       # --- Cache: Gradle ---
       - name: Cache Gradle
@@ -69,9 +66,9 @@ jobs:
           path: |
             ~/.gradle/caches
             ~/.gradle/wrapper
-          key: ${{ env.GRADLE_CACHE_KEY }}
+          key: gradle-${{ runner.os }}-${{ hashFiles('**/gradle-wrapper.properties', '**/build.gradle.kts', '**/libs.versions.toml') }}
           restore-keys: |
-            ${{ env.GRADLE_CACHE_KEY }}
+            gradle-${{ runner.os }}-
 
       # --- Build Debug APK ---
       - name: Build Debug APK
